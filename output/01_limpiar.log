@@ -1,0 +1,346 @@
+-----------------------------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  C:\Users\anton\Desktop\U\Semestre 8\Fundamentos de Programacion\Trabajo Final\Exportació
+> n_de_Vinos\output/01_limpiar.log
+  log type:  text
+ opened on:  26 Nov 2026, 23:32:39
+
+. 
+. 
+. 
+. *-------------------------------------------------------------------------------
+. * 1. Importar y Concatenar las bases de ODEPA (2016-2020 y 2021-2025).
+. *-------------------------------------------------------------------------------
+. * Se lee desde A2 sin firstrow para evitar conflictos de codificación con tildes
+. 
+. confirm file "data/raw/reporte_mdce_20261117.xls"
+
+. confirm file "data/raw/reporte_mdce_20261118.xls"
+
+. confirm file "data/raw/TCB_531_IND_TCRYCOMP.xlsx"
+
+. 
+. 
+. import excel "data/raw/reporte_mdce_20261118.xls", sheet("MDCE") cellrange(A2) clear
+(7 vars, 240 obs)
+
+. tempfile odepa_21_25
+
+. save `odepa_21_25'
+file C:\Users\anton\AppData\Local\Temp\ST_845c_000001.tmp saved as .dta format
+
+. 
+. * Cargar 2016-2020 en memoria y pegar 2021-2025 debajo
+. import excel "data/raw/reporte_mdce_20261117.xls", sheet("MDCE") cellrange(A2) clear
+(7 vars, 228 obs)
+
+. append using `odepa_21_25' // pegar las filas del local debajo de las nuevas.
+
+. 
+. 
+. * Renombrar variables
+. rename A origen
+
+. rename B destino
+
+. rename C producto
+
+. rename D anio
+
+. rename E mes_txt
+
+. rename F volumen
+
+. rename G fob
+
+. 
+. * Formato numérico
+. destring anio volumen fob, replace
+anio already numeric; no replace
+volumen already numeric; no replace
+fob already numeric; no replace
+
+. 
+. * Convertir mes en texto a número (1-12)
+. gen mes = .
+(468 missing values generated)
+
+. replace mes = 1  if mes_txt == "Enero"
+(39 real changes made)
+
+. replace mes = 2  if mes_txt == "Febrero"
+(39 real changes made)
+
+. replace mes = 3  if mes_txt == "Marzo"
+(39 real changes made)
+
+. replace mes = 4  if mes_txt == "Abril"
+(39 real changes made)
+
+. replace mes = 5  if mes_txt == "Mayo"
+(39 real changes made)
+
+. replace mes = 6  if mes_txt == "Junio"
+(39 real changes made)
+
+. replace mes = 7  if mes_txt == "Julio"
+(39 real changes made)
+
+. replace mes = 8  if mes_txt == "Agosto"
+(39 real changes made)
+
+. replace mes = 9  if mes_txt == "Septiembre"
+(39 real changes made)
+
+. replace mes = 10 if mes_txt == "Octubre"
+(39 real changes made)
+
+. replace mes = 11 if mes_txt == "Noviembre"
+(39 real changes made)
+
+. replace mes = 12 if mes_txt == "Diciembre"
+(39 real changes made)
+
+. 
+. * Crear variable de fecha mensual Stata
+. gen ym = ym(anio, mes)
+
+. format ym %tm
+
+. 
+. * Limpiar nombres de categorías (quitar prefijo "(Grp) ")
+. replace producto = strtrim(subinstr(producto, "(Grp)", "", .))
+(468 real changes made)
+
+. encode producto, gen(prod_id)
+
+. 
+. * Verificar duplicados y valores no positivos
+. duplicates report prod_id ym
+
+Duplicates in terms of prod_id ym
+
+--------------------------------------
+   Copies | Observations       Surplus
+----------+---------------------------
+        1 |          468             0
+--------------------------------------
+
+. assert volumen > 0 & !missing(volumen)
+
+. assert fob > 0 & !missing(fob)
+
+. 
+. tempfile odepa_limpia
+
+. save `odepa_limpia' // local_Odepa_final
+file C:\Users\anton\AppData\Local\Temp\ST_845c_000002.tmp saved as .dta format
+
+. 
+. *-------------------------------------------------------------------------------
+. * 2. Importar base del Banco Central (TCR y dolar observado).
+. *-------------------------------------------------------------------------------
+. * Los datos comienzan en la fila 4 de la hoja "Cuadro"
+. import excel "data/raw/TCB_531_IND_TCRYCOMP.xlsx", sheet("Cuadro") cellrange(A4:C123) clear
+(3 vars, 120 obs)
+
+. 
+. rename B dolar_obs
+
+. rename C tcr
+
+. destring dolar_obs tcr, replace
+dolar_obs already numeric; no replace
+tcr already numeric; no replace
+
+. 
+. * Crear fecha mensual exacta desde 2016m1 hasta 2025m12
+. gen ym = ym(2016, 1) + _n - 1
+
+. format ym %tm
+
+. 
+. keep ym dolar_obs tcr
+
+. assert !missing(dolar_obs) & !missing(tcr)
+
+. 
+. tempfile bcch_limpia
+
+. save `bcch_limpia' // local Bcch
+file C:\Users\anton\AppData\Local\Temp\ST_845c_000003.tmp saved as .dta format
+
+. 
+. *-------------------------------------------------------------------------------
+. * 3. Unir bases (locales) y generar variables.
+. *-------------------------------------------------------------------------------
+. use `odepa_limpia', clear
+
+. merge m:1 ym using `bcch_limpia', assert(match) nogenerate // verificar si todas las filas se empar
+> ejaron
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                               468  
+    -----------------------------------------
+
+. 
+. * Variables derivadas y transformaciones logarítmicas (para elasticidades)
+. gen precio_fob = fob / volumen
+
+. gen ln_vol     = ln(volumen)
+
+. gen ln_fob     = ln(fob)
+
+. gen ln_precio  = ln(precio_fob)
+
+. gen ln_tcr     = ln(tcr)
+
+. gen ln_dolar   = ln(dolar_obs)
+
+. 
+. * Etiquetas de variables
+. label var ym         "Mes-Año (formato mensual)"
+
+. label var producto   "Categoría de vino exportado"
+
+. label var prod_id    "ID numérico de categoría de vino"
+
+. label var volumen    "Volumen exportado (litros)"
+
+. label var fob        "Valor exportado (US$ FOB)"
+
+. label var precio_fob "Precio implícito de exportación (US$/litro)"
+
+. label var dolar_obs  "Dólar observado nominal (CLP/USD)"
+
+. label var tcr        "Índice de Tipo de Cambio Real (1986=100)"
+
+. label var ln_vol     "Logaritmo natural del volumen exportado"
+
+. label var ln_fob     "Logaritmo natural del valor FOB"
+
+. label var ln_precio  "Logaritmo natural del precio implícito"
+
+. label var ln_tcr     "Logaritmo natural del TCR"
+
+. label var ln_dolar   "Logaritmo natural del dólar observado"
+
+. 
+. *-------------------------------------------------------------------------------
+. * 4. Auditoria de datos faltantes/outliers (Criterio 1.5 * IQR por categoria)
+. *-------------------------------------------------------------------------------
+. * 4.1 Verificar balance del panel (faltantes estructurales)
+. tab anio producto // la categoría Vinos entre 2 y 10 litros no tiene ninguna observación en el año 
+> 2016.
+
+           |         Categoría de vino exportado
+      anio | Vino co..  Vinos a..  Vinos e..  Vinos e.. |     Total
+-----------+--------------------------------------------+----------
+      2016 |        12         12          0         12 |        36 
+      2017 |        12         12         12         12 |        48 
+      2018 |        12         12         12         12 |        48 
+      2019 |        12         12         12         12 |        48 
+      2020 |        12         12         12         12 |        48 
+      2021 |        12         12         12         12 |        48 
+      2022 |        12         12         12         12 |        48 
+      2023 |        12         12         12         12 |        48 
+      2024 |        12         12         12         12 |        48 
+      2025 |        12         12         12         12 |        48 
+-----------+--------------------------------------------+----------
+     Total |       120        120        108        120 |       468 
+
+. 
+. * En general: 0 faltantes internos (NA) y 0 duplicados en las 468 observaciones.
+. * Faltante estructural: "Vinos entre 2 y 10 litros" no registra datos en 2016
+. * (108 meses vs. 120 en las demás categorías), debido a que esta glosa
+. * arancelaria comenzó a reportarse en ODEPA a partir de enero del 2017.
+. * Se conserva conscientemente como un panel desbalanceado (N = 468).
+. 
+. * 4.2 Identificar outliers por categoría en volumen y FOB (sin eliminarlos)
+. foreach v in volumen fob {
+  2.     gen out_`v' = 0
+  3.     levelsof prod_id, local(prods)
+  4.     foreach p of local prods {
+  5.         quietly summarize `v' if prod_id == `p', detail
+  6.         local iqr = r(p75) - r(p25)
+  7.         local low = r(p25) - 1.5 * `iqr'
+  8.         local high = r(p75) + 1.5 * `iqr'
+  9.         replace out_`v' = 1 if prod_id == `p' & (`v' < `low' | `v' > `high')
+ 10.     }
+ 11.     label var out_`v' "Indicador outlier 1.5*IQR en `v' (por categoría)"
+ 12. }
+1 2 3 4
+(0 real changes made)
+(3 real changes made)
+(7 real changes made)
+(5 real changes made)
+1 2 3 4
+(0 real changes made)
+(4 real changes made)
+(3 real changes made)
+(6 real changes made)
+
+. 
+. tab producto out_volumen
+
+                      |   Indicador outlier
+                      |  1.5*IQR en volumen
+    Categoría de vino |    (por categoría)
+            exportado |         0          1 |     Total
+----------------------+----------------------+----------
+Vino con denominaci.. |       120          0 |       120 
+       Vinos a granel |       117          3 |       120 
+Vinos entre 2 y 10 .. |       101          7 |       108 
+      Vinos espumosos |       115          5 |       120 
+----------------------+----------------------+----------
+                Total |       453         15 |       468 
+
+. tab producto out_fob
+
+                      |   Indicador outlier
+                      |  1.5*IQR en fob (por
+    Categoría de vino |      categoría)
+            exportado |         0          1 |     Total
+----------------------+----------------------+----------
+Vino con denominaci.. |       120          0 |       120 
+       Vinos a granel |       116          4 |       120 
+Vinos entre 2 y 10 .. |       105          3 |       108 
+      Vinos espumosos |       114          6 |       120 
+----------------------+----------------------+----------
+                Total |       455         13 |       468 
+
+. 
+. * Declarar estructura de panel y ordenar
+. xtset prod_id ym
+
+Panel variable: prod_id (unbalanced)
+ Time variable: ym, 2016m1 to 2025m12
+         Delta: 1 month
+
+. sort prod_id ym
+
+. 
+. *-------------------------------------------------------------------------------
+. * 5. Exportar la base limpia a data/processed/
+. *-------------------------------------------------------------------------------
+. keep prod_id producto anio mes ym volumen fob precio_fob ///
+>      dolar_obs tcr ln_vol ln_fob ln_precio ln_tcr ln_dolar ///
+>      out_volumen out_fob
+
+. 
+. save "data/processed/vinos_limpios.dta", replace
+file data/processed/vinos_limpios.dta saved
+
+. export delimited using "data/processed/vinos_limpios.csv", replace
+file data/processed/vinos_limpios.csv saved
+
+. 
+. log close
+      name:  <unnamed>
+       log:  C:\Users\anton\Desktop\U\Semestre 8\Fundamentos de Programacion\Trabajo Final\Exportació
+> n_de_Vinos\output/01_limpiar.log
+  log type:  text
+ closed on:  26 Nov 2026, 23:32:39
+-----------------------------------------------------------------------------------------------------
