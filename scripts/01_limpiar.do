@@ -7,12 +7,21 @@
 *           haber datos faltantes/outliers y exportar base lista en data/processed/
 *===============================================================================
 
-*cd "C:\Users\anton\Desktop\U\Semestre 8\Fundamentos de Programacion\Trabajo Final\Exportación_de_Vinos"
-
-*pwd
-
 clear all
 set more off
+
+capture confirm file "data/raw/reporte_mdce_20261117.xls"
+if _rc != 0 {
+    capture confirm file "../data/raw/reporte_mdce_20261117.xls"
+    if _rc == 0 {
+        cd ".."
+    }
+    else {
+        di as error "ERROR: No se encuentra la carpeta data/raw/. Fije el directorio en la raíz del proyecto (Exportación_de_Vinos/)."
+        exit 601
+    }
+}
+
 capture mkdir "data"
 capture mkdir "data/processed"
 capture mkdir "output"

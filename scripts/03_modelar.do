@@ -6,14 +6,22 @@
 *           TCR por categoría de vino (MCO con errores robustos y rezagos)
 *===============================================================================
 
-
-*cd "C:\Users\anton\Desktop\U\Semestre 8\Fundamentos de Programacion\Trabajo Final\Exportación_de_Vinos"
-
-*pwd
-
-
 clear all
 set more off
+
+capture confirm file "data/processed/vinos_limpios.dta"
+if _rc != 0 {
+    capture confirm file "../data/processed/vinos_limpios.dta"
+    if _rc == 0 {
+        cd ".."
+    }
+    else {
+        di as error "ERROR: No se encuentra data/processed/vinos_limpios.dta."
+        di as error "Verifique que ejecutó 01_limpiar.do y que el directorio esté en la raíz (Exportación_de_Vinos/)."
+        exit 601
+    }
+}
+
 capture mkdir "output"
 capture mkdir "output/tablas"
 
