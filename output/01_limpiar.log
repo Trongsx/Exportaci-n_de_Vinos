@@ -1,9 +1,9 @@
------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------
       name:  <unnamed>
-       log:  C:\Users\anton\Desktop\U\Semestre 8\Fundamentos de Programacion\Trabajo Final\Exportació
-> n_de_Vinos\output/01_limpiar.log
+       log:  C:\Users\anton\Desktop\U\Semestre 8\Fundamentos de Programacion\Trabajo Final\Exportaci
+> ón_de_Vinos\output/01_limpiar.log
   log type:  text
- opened on:  26 Nov 2026, 23:32:39
+ opened on:   1 Dec 2026, 11:25:46
 
 . 
 . 
@@ -27,7 +27,7 @@
 . tempfile odepa_21_25
 
 . save `odepa_21_25'
-file C:\Users\anton\AppData\Local\Temp\ST_845c_000001.tmp saved as .dta format
+file C:\Users\anton\AppData\Local\Temp\ST_4950_000001.tmp saved as .dta format
 
 . 
 . * Cargar 2016-2020 en memoria y pegar 2021-2025 debajo
@@ -134,7 +134,7 @@ Duplicates in terms of prod_id ym
 . tempfile odepa_limpia
 
 . save `odepa_limpia' // local_Odepa_final
-file C:\Users\anton\AppData\Local\Temp\ST_845c_000002.tmp saved as .dta format
+file C:\Users\anton\AppData\Local\Temp\ST_4950_000002.tmp saved as .dta format
 
 . 
 . *-------------------------------------------------------------------------------
@@ -168,7 +168,7 @@ tcr already numeric; no replace
 . tempfile bcch_limpia
 
 . save `bcch_limpia' // local Bcch
-file C:\Users\anton\AppData\Local\Temp\ST_845c_000003.tmp saved as .dta format
+file C:\Users\anton\AppData\Local\Temp\ST_4950_000003.tmp saved as .dta format
 
 . 
 . *-------------------------------------------------------------------------------
@@ -176,8 +176,8 @@ file C:\Users\anton\AppData\Local\Temp\ST_845c_000003.tmp saved as .dta format
 . *-------------------------------------------------------------------------------
 . use `odepa_limpia', clear
 
-. merge m:1 ym using `bcch_limpia', assert(match) nogenerate // verificar si todas las filas se empar
-> ejaron
+. merge m:1 ym using `bcch_limpia', assert(match) nogenerate // verificar si todas las filas se empa
+> rejaron
 
     Result                      Number of obs
     -----------------------------------------
@@ -232,8 +232,8 @@ file C:\Users\anton\AppData\Local\Temp\ST_845c_000003.tmp saved as .dta format
 . * 4. Auditoria de datos faltantes/outliers (Criterio 1.5 * IQR por categoria)
 . *-------------------------------------------------------------------------------
 . * 4.1 Verificar balance del panel (faltantes estructurales)
-. tab anio producto // la categoría Vinos entre 2 y 10 litros no tiene ninguna observación en el año 
-> 2016.
+. tab anio producto // la categoría Vinos entre 2 y 10 litros no tiene ninguna observación en el año
+>  2016.
 
            |         Categoría de vino exportado
       anio | Vino co..  Vinos a..  Vinos e..  Vinos e.. |     Total
@@ -282,6 +282,15 @@ file C:\Users\anton\AppData\Local\Temp\ST_845c_000003.tmp saved as .dta format
 (3 real changes made)
 (6 real changes made)
 
+. 
+. * En general: Se detectan 15 outliers en volumen (3,2%) y 13 en FOB (2,8%),
+. * concentrados en espumosos, granel y 2 a 10 L (0 en Vino con denominacion de origen).
+. * Decisión: NO se eliminan observaciones, sino que se marcan con indicadores
+. * binarios (out_volumen, out_fob) para trazabilidad y pruebas de robustez.
+. * Esto porque responden a fenómenos reales del comercio vitivinícola
+. * (estacionalidad navideña en espumosos y shocks de demanda en 2020), no a
+. * errores de digitación; además, el uso de logaritmos (ln_vol, ln_fob)
+. * amortigua naturalmente su peso en las estimaciones MCO.
 . 
 . tab producto out_volumen
 
@@ -339,8 +348,8 @@ file data/processed/vinos_limpios.csv saved
 . 
 . log close
       name:  <unnamed>
-       log:  C:\Users\anton\Desktop\U\Semestre 8\Fundamentos de Programacion\Trabajo Final\Exportació
-> n_de_Vinos\output/01_limpiar.log
+       log:  C:\Users\anton\Desktop\U\Semestre 8\Fundamentos de Programacion\Trabajo Final\Exportaci
+> ón_de_Vinos\output/01_limpiar.log
   log type:  text
- closed on:  26 Nov 2026, 23:32:39
------------------------------------------------------------------------------------------------------
+ closed on:   1 Dec 2026, 11:25:47
+----------------------------------------------------------------------------------------------------
