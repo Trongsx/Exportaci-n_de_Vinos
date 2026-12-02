@@ -168,6 +168,10 @@ foreach v in volumen fob {
     label var out_`v' "Indicador outlier 1.5*IQR en `v' (por categoría)"
 }
 
+
+tab producto out_volumen
+tab producto out_fob
+
 * En general: Se detectan 15 outliers en volumen (3,2%) y 13 en FOB (2,8%),
 * concentrados en espumosos, granel y 2 a 10 L (0 en Vino con denominacion de origen).
 * Decisión: NO se eliminan observaciones, sino que se marcan con indicadores
@@ -176,9 +180,6 @@ foreach v in volumen fob {
 * (estacionalidad navideña en espumosos y shocks de demanda en 2020), no a
 * errores de digitación; además, el uso de logaritmos (ln_vol, ln_fob)
 * amortigua naturalmente su peso en las estimaciones MCO.
-
-tab producto out_volumen
-tab producto out_fob
 
 * Declarar estructura de panel y ordenar
 xtset prod_id ym
