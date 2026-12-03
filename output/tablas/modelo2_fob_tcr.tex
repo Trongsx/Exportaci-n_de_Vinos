@@ -1,0 +1,19 @@
+{
+\def\sym#1{\ifmmode^{#1}\else\(^{#1}\)\fi}
+\begin{tabular}{l*{4}{c}}
+\toprule
+            &\multicolumn{1}{c}{(1)}&\multicolumn{1}{c}{(2)}&\multicolumn{1}{c}{(3)}&\multicolumn{1}{c}{(4)}\\
+            &\multicolumn{1}{c}{Vino D.O.}&\multicolumn{1}{c}{Granel}&\multicolumn{1}{c}{2 a 10 L}&\multicolumn{1}{c}{Espumosos}\\
+\midrule
+$\ln(\text{TCR}_t)$&      -0.453\sym{*}  &      -0.930\sym{***}&      -0.930\sym{**} &      -0.858         \\
+            &     (0.260)         &     (0.305)         &     (0.370)         &     (0.522)         \\
+\addlinespace
+Constante   &      20.626\sym{***}&      21.249\sym{***}&      19.112\sym{***}&      18.050\sym{***}\\
+            &     (1.192)         &     (1.400)         &     (1.685)         &     (2.409)         \\
+\midrule
+Observaciones&         120         &         120         &         108         &         120         \\
+$R^2$       &       0.027         &       0.072         &       0.033         &       0.024         \\
+$R^2$ ajustado&       0.018         &       0.064         &       0.024         &       0.015         \\
+\bottomrule
+\end{tabular}
+}
