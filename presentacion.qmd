@@ -1,0 +1,95 @@
+---
+title: "Dinámica y Elasticidad de las Exportaciones Vitivinícolas Chilenas"
+subtitle: "Proyecto final · Fundamentos de Programación para Análisis Económico"
+author: "Tomás Troncoso"
+date: "2026-12-03"
+lang: es
+format:
+  revealjs:
+    theme: dark
+    slide-number: true
+    embed-resources: true
+    footer: "Proyecto final · FPPE 2026"
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+library(dplyr)
+library(modelsummary)
+
+vinos <- read.csv("data/processed/vinos_limpios.csv")
+
+m1 <- lm(ln_fob ~ ln_tcr, data = filter(vinos, producto == "Vino con denominacion de origen"))
+m2 <- lm(ln_fob ~ ln_tcr, data = filter(vinos, producto == "Vinos a granel"))
+m3 <- lm(ln_fob ~ ln_tcr, data = filter(vinos, producto == "Vinos entre 2 y 10 litros"))
+m4 <- lm(ln_fob ~ ln_tcr, data = filter(vinos, producto == "Vinos espumosos"))
+```
+
+## La Pregunta
+
+¿Cuál es la **elasticidad** del volumen y del valor FOB de las exportaciones de vino chileno ante variaciones del Tipo de Cambio Real (TCR) en **2016–2025**?
+
+::: incremental
+- **Para la industria:** proyectar márgenes y ajustar estrategias comerciales ante ciclos cambiarios
+
+- **Para el sector:** evaluar competitividad exportadora según gama de producto
+
+- **Hallazgo:** contrario a lo esperado, un mayor TCR se asocia a **menores envíos**
+:::
+
+## Los Datos
+
+- **Fuentes:** ODEPA y Banco Central de Chile (120 meses)
+
+- **Observaciones limpias:** `r nrow(vinos)` en 4 categorías de vino
+
+- **Faltante estructural:** *Vinos entre 2 y 10 litros* inicia en 2017 ($N = 108$)
+
+- **Outliers (**$1{,}5 \times \text{IQR}$): 15 en volumen y 13 en FOB, conservados por ser shocks reales
+
+## El Método
+
+Modelos **log-log** por categoría $c$, estimados por mínimos cuadrados ordinarios (MCO) con errores estándar robustos:
+
+$$
+\ln(\text{FOB}_{ct}) = \beta_{0c} + \beta_{1c}\,\ln(\text{TCR}_t) + \varepsilon_{ct}
+$$
+
+- $\beta_{1c}$: elasticidad contemporánea del valor FOB respecto al TCR (Modelo 2)
+- También se estima para volumen (Modelo 1) y con rezago $\ln(\text{TCR}_{t-1})$ más estacionalidad mensual (Modelo 3)
+- Captura una **asociación**, no un efecto causal.
+
+## Menor volumen en 2023–2025 coincide con el mayor TCR
+
+![](output/figuras/fig01_evolucion_series.png){.r-stretch fig-align="center"}
+
+## Un alza de 10 % en el TCR se asocia a caídas en valor FOB 
+
+```{r}
+modelsummary(
+  list("Vino D.O." = m1, "Granel" = m2, "2 a 10 L" = m3, "Espumosos" = m4),
+  vcov = "HC1",
+  coef_rename = c("(Intercept)" = "Constante", ln_tcr = "ln(TCR)"),
+  gof_map = data.frame(raw   = c("nobs", "r.squared"),
+                       clean = c("Observaciones", "R²"),
+                       fmt   = c(0, 3)),
+  stars = c("*" = 0.10, "**" = 0.05, "***" = 0.01)
+) |>
+  tinytable::style_tt(fontsize = 0.85)
+```
+
+## Conclusión
+
+- Un mayor TCR se asocia a menores exportaciones en volumen y valor FOB: Se regsitraron hasta US$ 5,21 M/mes menos en Vino D.O. ante +10 % en TCR.
+
+- ¿Por qué?: en 2022–2025, la desaceleración global de demanda y los costos logísticos pesaron más que el tipo de cambio
+
+- Limitaciones: No identifica causalidad, ya que omite PIB externo, fletes y precios de competidores y existe fuerte estacionalidad mensual
+
+
+
+
