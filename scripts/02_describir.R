@@ -10,9 +10,12 @@
 library(tidyverse)
 library(scales)
 library(patchwork)
+library(knitr)
+
 
 dir.create("output/figuras", recursive = TRUE, showWarnings = FALSE)
 dir.create("output/tablas",  recursive = TRUE, showWarnings = FALSE)
+
 
 # 2. Importar base limpia
 df <- read_csv("data/processed/vinos_limpios.csv", show_col_types = FALSE) |> 
@@ -21,6 +24,7 @@ df <- read_csv("data/processed/vinos_limpios.csv", show_col_types = FALSE) |>
     vol_millones = volumen / 1e6,   # Millones de litros
     fob_millones = fob / 1e6        # Millones de US$ FOB
   )
+
 
 # 3. Tabla de estadísticas descriptivas por categoría
 tabla_desc <- df |> 
@@ -37,9 +41,10 @@ tabla_desc <- df |>
     .groups = "drop"
   )
 
+
 # Resumen macroeconómico (120 meses únicos)
-tabla_macro <- df %>%
-  distinct(fecha, tcr, dolar_obs) %>%
+tabla_macro <- df |> 
+  distinct(fecha, tcr, dolar_obs) |> 
   summarise(
     N           = n(),
     TCR_Media   = mean(tcr),
@@ -50,11 +55,33 @@ tabla_macro <- df %>%
     Dolar_DE    = sd(dolar_obs)
   )
 
+
 print(tabla_desc)
 print(tabla_macro)
 
+
 write_csv(tabla_desc,  "output/tablas/descriptivos_vinos.csv")
 write_csv(tabla_macro, "output/tablas/descriptivos_macro.csv")
+
+
+tabla_desc_tex <- tabla_desc |>
+  mutate(
+    Vol_Media_ML  = round(Vol_Media_ML, 2),
+    Vol_DE_ML     = round(Vol_DE_ML, 2),
+    FOB_Media_MUS = round(FOB_Media_MUS, 2),
+    FOB_DE_MUS    = round(FOB_DE_MUS, 2),
+    Precio_Media  = round(Precio_Media, 2),
+    Precio_DE     = round(Precio_DE, 2)
+  ) |>
+  knitr::kable(
+    format    = "latex",
+    booktabs  = TRUE,
+    col.names = c("Categoría", "N", "Vol. Media", "Vol. DE", "FOB Media", "FOB DE", "Precio Media", "Precio DE", "Outliers"),
+    align     = c("l", rep("r", 8))
+  )
+
+writeLines(as.character(tabla_desc_tex), "output/tablas/descriptivos_vinos.tex")
+
 
 # 4. Gráfico limpio
 tema_proyecto <- theme_minimal(base_size = 11) +
@@ -66,6 +93,8 @@ tema_proyecto <- theme_minimal(base_size = 11) +
     panel.grid.minor = element_blank(),
     legend.position  = "none"
   )
+
+
 
 # 5. Figura 1: Evolución mensual del volumen exportado y del TCR
 p_vol <- ggplot(df, aes(x = fecha, y = vol_millones)) +
@@ -80,8 +109,10 @@ p_vol <- ggplot(df, aes(x = fecha, y = vol_millones)) +
   ) +
   tema_proyecto
 
-p_tcr <- df %>%
-  distinct(fecha, tcr) %>%
+
+
+p_tcr <- df |> 
+  distinct(fecha, tcr) |> 
   ggplot(aes(x = fecha, y = tcr)) +
   geom_line(color = "#1B4F72", linewidth = 0.8) +
   scale_x_date(date_breaks = "2 years", date_labels = "%Y") +
@@ -95,6 +126,8 @@ p_tcr <- df %>%
 
 fig1 <- p_vol / p_tcr + plot_layout(heights = c(2.2, 1))
 
+
+
 ggsave(
   filename = "output/figuras/fig01_evolucion_series.png",
   plot     = fig1,
@@ -103,6 +136,7 @@ ggsave(
   dpi      = 300,
   bg       = "white"
 )
+
 
 # 6. Figura 2: Relación log-log entre TCR y Volumen Exportado
 fig2 <- ggplot(df, aes(x = ln_tcr, y = ln_vol)) +
@@ -117,6 +151,7 @@ fig2 <- ggplot(df, aes(x = ln_tcr, y = ln_vol)) +
     caption  = "Fuente: Elaboración propia con datos de ODEPA (2026) y Banco Central de Chile (2026). Banda sombreada: IC 95%."
   ) +
   tema_proyecto
+
 
 ggsave(
   filename = "output/figuras/fig02_dispersion_tcr_volumen.png",
