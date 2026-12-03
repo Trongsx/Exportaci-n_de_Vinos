@@ -1,0 +1,205 @@
+%==================================================
+% PLANTILLA DEL INFORME DEL PROYECTO FINAL
+% Fundamentos de Programación para Análisis Económico · UdeC-EAN
+% Compilador en Overleaf: pdfLaTeX
+%==================================================
+
+% -------------------------------------------------
+% PREÁMBULO: la configuración del documento (nada de esto se imprime)
+% -------------------------------------------------
+\documentclass[12pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-noshorthands]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+
+\title{Un mayor Tipo de Cambio Real (TCR) se asocia a menores exportaciones vitivinícolas en volumen y valor FOB entre 2016 y 2025}
+
+\author{Tomás Troncoso}
+
+\date{Fundamentos de Programación para Análisis Económico\\
+      Universidad de Concepción · Diciembre de 2026}
+
+% -------------------------------------------------
+% CUERPO: lo que se imprime
+% -------------------------------------------------
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+
+\noindent Este informe estima la asociación entre el Tipo de Cambio Real (TCR) y las exportaciones mensuales de vino chileno en volumen y valor FOB para cuatro categorías entre 2016 y 2025 ($N = 468$). Mediante modelos log-log estimados por MCO con errores estándar robustos, se encuentra que un aumento de 10\,\% en el TCR se asocia a caídas de entre 4,5\,\% y 9,3\,\% en el valor FOB según la categoría exportada. 
+
+\noindent Al controlar por estacionalidad mensual y rezagos del TCR, la relación contemporánea pierde significancia en la mayoría de las categorías, confirmando que se trata de una asociación descriptiva y no de un efecto causal.
+\end{abstract}
+
+% -------------------------------------------------
+\section*{Introducción}
+\label{sec:intro}
+
+\noindent ¿Cuál es la elasticidad o sensibilidad del valor FOB y del volumen de las exportaciones de vino chileno ante fluctuaciones del Tipo de Cambio Real (TCR) durante los últimos diez años? 
+
+\noindent Responder esta pregunta permite a la industria vitivinícola proyectar márgenes y ajustar estrategias comerciales frente a ciclos cambiarios, además de aportar evidencia para evaluar la competitividad exportadora del sector.
+
+\noindent Contrario a la intuición inicial de que una depreciación real del peso impulsaría las exportaciones, la sección de resultados muestra una asociación negativa entre el TCR y las exportaciones de vino durante 2016--2025, especialmente marcada en el valor FOB de vinos a granel y envases de 2 a 10 litros.
+
+% -----------------------------------------------------------------------------
+\section*{Datos}
+\label{sec:datos}
+
+\noindent Se combinan dos fuentes públicas chilenas con frecuencia mensual para el período enero de 2016 a diciembre de 2025 (120 meses):
+
+\begin{itemize}
+  \item \textbf{ODEPA (Matriz Detallada de Comercio Exterior):} volumen exportado (litros) y valor exportado (US\$ FOB) para cuatro categorías: \textit{Vino con denominación de origen (D.O)}, \textit{Vinos a granel}, \textit{Vinos entre 2 y 10 litros} y \textit{Vinos espumosos}.
+  \item \textbf{Banco Central de Chile (Base de Datos Estadísticos):} índice mensual de Tipo de Cambio Real (base promedio $1986 = 100$) y dólar observado nominal (CLP/USD).
+\end{itemize}
+
+\noindent Tras unir ambas bases se obtiene un panel desbalanceado de 468 observaciones sin duplicados ni valores faltantes internos. El único faltante es estructural: \textit{Vinos entre 2 y 10 litros} registra 108 meses (desde enero de 2017) porque dicha glosa comenzó a reportarse en ODEPA a partir de ese año. Mediante el criterio $1{,}5 \times \text{IQR}$ por categoría se identificaron 15 valores atípicos en volumen (3,2\,\%) y 13 en FOB (2,8\,\%), los cuales se marcaron sin eliminarse, ya que corresponden a shocks reales de demanda y estacionalidad comercial. \textit{(La Tabla~\ref{tab:descriptivos} resume las estadísticas descriptivas por categoría)}
+
+\begin{table}[H]
+  \centering
+  \caption{Estadísticas descriptivas mensuales por categoría de vino (2016--2025).}
+  \label{tab:descriptivos}
+  \resizebox{\textwidth}{!}{\input{output/tablas/descriptivos_vinos.tex}}
+  \vspace{0.3em}
+  \begin{minipage}{\textwidth}
+    \footnotesize \textit{Nota:} Volúmenes expresados en millones de litros (ML), valores FOB en millones de dólares (MUS\$) y precio implícito en US\$/litro. Outliers identificados según criterio $1{,}5 \times \text{IQR}$ por categoría. Fuente: Elaboración propia con datos de ODEPA (2026) y Banco Central de Chile (2026).
+  \end{minipage}
+\end{table}
+
+% -------------------------------------------------
+\newpage
+
+\section*{Metodología}
+\label{sec:metodo}
+
+\noindent Para estimar las elasticidades directamente, se especifican tres modelos log-log separados por categoría ($c$), estimados por mínimos cuadrados ordinarios (MCO) con errores estándar robustos a heterocedasticidad.
+
+\noindent En primer lugar, el Modelo 1 evalúa la sensibilidad contemporánea del volumen exportado (en litros) ante variaciones del Tipo de Cambio Real:
+
+\begin{equation}
+  \ln(\text{Volumen}_{ct}) = \beta_{0c} + \beta_{1c}\,\ln(\text{TCR}_t) + \varepsilon_{ct}
+  \label{eq:modelo1}
+\end{equation}
+
+\noindent En segundo lugar, el Modelo 2 replica la especificación utilizando como variable dependiente el valor exportado en dólares (US\$ FOB):
+
+\begin{equation}
+  \ln(\text{FOB}_{ct}) = \beta_{0c} + \beta_{1c}\,\ln(\text{TCR}_t) + \varepsilon_{ct}
+  \label{eq:modelo2}
+\end{equation}
+
+\noindent En las ecuaciones~\eqref{eq:modelo1} y~\eqref{eq:modelo2}, ($\beta_{1c}$) mide la elasticidad contemporánea estimada para la categoría ($c$) en el mes ($t$).
+
+\noindent Finalmente, como prueba de robustez frente a ajustes rezagados y ciclos comerciales, el Modelo 3 incorpora el primer rezago del TCR y efectos fijos de mes ($\gamma_m$):
+
+\begin{equation}
+  \ln(\text{Volumen}_{ct}) = \beta_{0c} + \beta_{1c}\,\ln(\text{TCR}_t)
+                           + \beta_{2c}\,\ln(\text{TCR}_{t-1}) + \gamma_m + \varepsilon_{ct}
+  \label{eq:modelo3}
+\end{equation}
+
+\noindent Las ecuaciones~\eqref{eq:modelo1}, \eqref{eq:modelo2} y~\eqref{eq:modelo3} capturan asociaciones estadísticas y no identifican efectos causales, dado que factores globales omitidos pueden mover simultáneamente el TCR y la demanda externa de vino.
+% -------------------------------------------------
+\newpage
+
+\section*{Resultados}
+\label{sec:resultados}
+
+\noindent La Figura~\ref{fig:evolucion} muestra que la contracción en los volúmenes exportados durante 2023--2025 coincide con los niveles más altos del TCR de la década. La Figura~\ref{fig:dispersion} confirma visualmente pendientes negativas en las cuatro categorías en escala logarítmica, aunque con alta dispersión mensual.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{output/figuras/fig01_evolucion_series.png}
+  \caption{Evolución mensual del volumen exportado por categoría y del índice TCR (2016--2025). Fuente: Elaboración propia con datos de ODEPA (2026) y Banco Central de Chile (2026).}
+  \label{fig:evolucion}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{output/figuras/fig02_dispersion_tcr_volumen.png}
+  \caption{Relación log-log entre Tipo de Cambio Real y volumen mensual exportado por categoría (2016--2025). Fuente: Elaboración propia con datos de ODEPA (2026) y Banco Central de Chile (2026).}
+  \label{fig:dispersion}
+\end{figure}
+
+\noindent Por otro lado, la Tabla~\ref{tab:modelo1} reporta las estimaciones del Modelo 1 para volumen. Todas las elasticidades son negativas, resultando estadísticamente significativas solo en \textit{Vinos entre 2 y 10 litros} ($\hat{\beta}_1 = -0{,}720$, $p < 0{,}05$) y \textit{Granel} ($\hat{\beta}_1 = -0{,}495$, $p < 0{,}10$). En términos de magnitud, un alza de 10\,\% en el TCR se asocia a una reducción aproximada de 1,38 millones de litros mensuales en vino a granel y de 0,11 millones de litros en 2 a 10 litros. El bajo poder explicativo ($R^2 \le 0{,}023$) indica que el TCR contemporáneo explica una fracción mínima de la variabilidad mensual del volumen.
+
+\begin{table}[H]
+  \centering
+  \caption{Modelo 1: Elasticidad del volumen exportado ante el TCR (MCO robusto).}
+  \label{tab:modelo1}
+  \input{output/tablas/modelo1_volumen_tcr.tex}
+  \vspace{0.3em}
+  \begin{minipage}{0.88\textwidth}
+    \footnotesize \textit{Nota:} Errores estándar robustos entre paréntesis. * $p<0{,}10$, ** $p<0{,}05$, *** $p<0{,}01$.
+  \end{minipage}
+\end{table}
+
+\noindent Al analizar el valor FOB (Tabla~\ref{tab:modelo2}), las asociaciones negativas se intensifican y ganan significancia estadística: un aumento de 10\,\% en el TCR se asocia a caídas de 9,3\,\% en el valor FOB de \textit{Granel} (US\$ 2,25 millones mensuales menos, $p < 0{,}01$) y de \textit{2 a 10 litros} (US\$ 0,27 millones menos, $p < 0{,}05$), así como de 4,5\,\% en \textit{Vino D.O.} (US\$ 5,21 millones menos, $p < 0{,}10$). Dado que las caídas en FOB superan proporcionalmente a las de volumen, el resultado sugiere ajustes simultáneos a la baja en el precio implícito en dólares.
+
+\begin{table}[H]
+  \centering
+  \caption{Modelo 2: Elasticidad del valor FOB ante el TCR (MCO robusto).}
+  \label{tab:modelo2}
+  \input{output/tablas/modelo2_fob_tcr.tex}
+  \vspace{0.3em}
+  \begin{minipage}{0.88\textwidth}
+    \footnotesize \textit{Nota:} Errores estándar robustos entre paréntesis. * $p<0{,}10$, ** $p<0{,}05$, *** $p<0{,}01$.
+  \end{minipage}
+\end{table}
+
+\newpage
+
+\noindent Finalmente, la Tabla~\ref{tab:modelo3} incorpora el rezago mensual del TCR y efectos fijos de mes. El $R^2$ aumenta sustancialmente en \textit{Vino D.O.} ($0{,}512$) y \textit{Espumosos} ($0{,}541$), evidenciando que la estacionalidad domina la dinámica mensual de los envíos. En esta especificación, los coeficientes del TCR dejan de ser significativos en tres categorías; únicamente en \textit{Granel} se observa una asociación positiva contemporánea ($1{,}629$, $p < 0{,}10$) compensada por una caída rezagada ($-2{,}253$, $p < 0{,}05$).
+
+\begin{table}[H]
+  \centering
+  \caption{Modelo 3 (Robustez): Volumen con rezago del TCR y efectos fijos de mes.}
+  \label{tab:modelo3}
+  \input{output/tablas/modelo3_robustez_rezago.tex}
+  \vspace{0.3em}
+  \begin{minipage}{0.88\textwidth}
+    \footnotesize \textit{Nota:} Todas las regresiones incluyen dummies de mes (no reportadas). Errores estándar robustos entre paréntesis. * $p<0{,}10$, ** $p<0{,}05$, *** $p<0{,}01$.
+  \end{minipage}
+\end{table}
+
+% -----------------------------------------------------------------------------
+\section*{Conclusión}
+\label{sec:conclusion}
+
+\noindent Durante el periodo 2016 a 2025, un mayor TCR se asocia a menores exportaciones vitivinícolas en volumen y, con mayor intensidad, en valor FOB. Este hallazgo contradice la hipótesis inicial de una elasticidad positiva: en la práctica, los períodos de mayor TCR en Chile (2022--2025) coincidieron con una desaceleración global del consumo de vino, altos inventarios internacionales y mayores costos logísticos, factores que pesaron más que el incentivo cambiario.
+
+\noindent El estudio presenta tres limitaciones principales. Primero, los modelos no identifican causalidad debido a variables omitidas relevantes como el PIB de los países de destino, tarifas de flete y precios de vinos competidores.
+
+\noindent Segundo, las series mensuales presentan autocorrelación y marcada estacionalidad, lo que reduce el poder explicativo del TCR aislado ($R^2$ entre 0,012 y 0,072 en los modelos base).
+
+\noindent Tercero, el uso de datos agregados por categoría impide distinguir contratos de largo plazo de ventas puntuales.
+
+% -----------------------------------------------------------------------------
+\section*{Declaración de autoría humana y uso de tecnologías digitales emergentes}
+
+\begin{itemize}
+  \item \textbf{Integrantes y responsabilidades:} Tomás Troncoso (autor único: formulación de la pregunta, descarga y limpieza de datos, estimación econométrica, visualización, redacción del informe y presentación).
+  \item \textbf{Herramienta(s) de IA utilizada(s):} Google Gemini.
+  \item \textbf{Para qué se usaron:} Asistencia en el desarrollo de código en Stata y R, verificación de portabilidad y rutas relativas del repositorio, exportación de tablas a formato tex, revisión de estructuras y ayuda en la redacción del informe.
+  \item \textbf{Qué hizo el equipo:} Definición de la pregunta de investigación, obtención y validación de las bases de ODEPA y Banco Central, toma de decisiones metodológicas sobre limpieza y modelación, ejecución y verificación de todos los scripts y resultados.
+\end{itemize}
+
+% -----------------------------------------------------------------------------
+\section*{Referencias}
+
+\begin{itemize}
+  \item Banco Central de Chile. (2026). \textit{Base de Datos Estadísticos (BDE): Dólar Observado y Tipos de Cambio}. Descargado el 17 de noviembre de 2026 de \url{https://si3.bcentral.cl/Siete/}.
+  \item Oficina de Estudios y Políticas Agrarias (ODEPA). (2026). \textit{Matriz detallada de comercio exterior}. Descargado el 17 de noviembre de 2026 de \url{https://reportes.odepa.gob.cl/matriz-comex/matriz.do}.
+\end{itemize}
+
+\end{document}
